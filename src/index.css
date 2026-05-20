@@ -1,27 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Barlow+Condensed:wght@400;600;700&display=swap');
 
 :root {
-  /* ── Grey Theme (inspired by the reference image) ───────────────────── */
-  /* Backgrounds — layered blue-grey slates */
-  --black:           #2b2d35;   /* deepest bg — dark slate blue-grey        */
-  --dark:            #32353f;   /* section bg — medium slate                 */
-  --dark-2:          #3a3d49;   /* card / panel bg                           */
-  --dark-3:          #484c5a;   /* border / divider                          */
+  /* ── Winter Chill Theme ─────────────────────────────────────────────── */
+  /* Backgrounds — darkest to mid teal */
+  --black:           #0b3d47;   /* deepest bg  — dark teal (#0b4f58 darkened) */
+  --dark:            #0e4a55;   /* section bg  — deep teal                   */
+  --dark-2:          #155060;   /* card bg     — mid teal (#457080 dark side) */
+  --dark-3:          #2a6878;   /* border      — mid teal lighter edge        */
 
-  /* Accent — warm teal-gold lifted from the image's highlight tone */
-  --amber:           #c8a96e;   /* warm gold-tan accent                      */
-  --amber-light:     #e0c99a;   /* lighter hover gold                        */
-  --amber-dim:       #9e7f48;   /* dimmed gold                               */
-  --rust:            #8fa8b8;   /* muted steel-blue secondary accent         */
+  /* Accent — icy blue-white lifted from the lightest swatch */
+  --amber:           #d5e9e9;   /* icy blue — primary accent                 */
+  --amber-light:     #eef6f6;   /* near-white ice — hover / highlight        */
+  --amber-dim:       #93b1b5;   /* steel teal — dimmed accent                */
+  --rust:            #457080;   /* mid teal — secondary accent               */
 
   /* Text */
-  --white:           #f0eff4;   /* near-white body text                      */
-  --off-white:       #c9c8d3;   /* secondary text                            */
-  --concrete:        #8e909e;   /* muted / placeholder text                  */
-  --concrete-light:  #b2b4c2;   /* mid-tone text                             */
+  --white:           #e8f4f5;   /* near-white icy text                       */
+  --off-white:       #b8d0d3;   /* secondary text — light steel teal         */
+  --concrete:        #6a9aa3;   /* muted — mid teal text                     */
+  --concrete-light:  #93b1b5;   /* supporting text — steel teal swatch       */
 
-  /* Glow shifted to the gold accent */
-  --glow: 0 0 40px rgba(200, 169, 110, 0.18);
+  /* Glow — icy teal tinted */
+  --glow: 0 0 40px rgba(213, 233, 233, 0.15);
 
   --font-display:   'Bebas Neue', sans-serif;
   --font-body:      'Barlow', sans-serif;
@@ -121,7 +121,7 @@ a {
   color: inherit;
 }
 
-/* Subtle noise texture — gives the grey depth like the reference image */
+/* Subtle noise texture overlay for depth */
 body::before {
   content: '';
   position: fixed;
@@ -154,8 +154,8 @@ body::before {
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 20px rgba(200, 169, 110, 0.2); }
-  50%       { box-shadow: 0 0 60px rgba(200, 169, 110, 0.45); }
+  0%, 100% { box-shadow: 0 0 20px rgba(213, 233, 233, 0.20); }
+  50%       { box-shadow: 0 0 60px rgba(213, 233, 233, 0.45); }
 }
 
 @keyframes shimmer {
@@ -208,7 +208,7 @@ body::before {
   gap: 0.75rem;
   padding: 1rem 2.5rem;
   background: var(--amber);
-  color: #1e2028;
+  color: var(--black);
   font-family: var(--font-condensed);
   font-size: 0.9rem;
   font-weight: 700;
@@ -259,6 +259,53 @@ body::before {
 }
 
 .btn-outline:hover {
-  background: rgba(200, 169, 110, 0.12);
+  background: rgba(213, 233, 233, 0.10);
   box-shadow: var(--glow);
 }
+
+/* ── Page wrapper & scroll reveal ───────────────────────────────────── */
+.page-wrapper {
+  min-height: 100vh;
+  animation: fadeIn 0.5s ease forwards;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Stagger children */
+.stagger > *:nth-child(1) { transition-delay: 0.1s; }
+.stagger > *:nth-child(2) { transition-delay: 0.2s; }
+.stagger > *:nth-child(3) { transition-delay: 0.3s; }
+.stagger > *:nth-child(4) { transition-delay: 0.4s; }
+.stagger > *:nth-child(5) { transition-delay: 0.5s; }
+.stagger > *:nth-child(6) { transition-delay: 0.6s; }

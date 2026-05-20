@@ -3,39 +3,44 @@ import { Link } from 'react-router-dom';
 
 const BG_IMAGES = [
   {
-    url: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1920&q=90&auto=format&fit=crop',
-    credit: 'Luxury Corporate Tower, New York',
+    url: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1920&q=90&auto=format&fit=crop',
+    credit: 'Modern Luxury Villa',
   },
   {
-    url: 'https://images.unsplash.com/photo-1460317442991-0ec209397118?w=1920&q=90&auto=format&fit=crop',
-    credit: 'Modern Glass Architecture, Chicago',
+    url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920&q=90&auto=format&fit=crop',
+    credit: 'Elegant Winter Theme House',
   },
   {
-    url: 'https://images.unsplash.com/photo-1494526585095-c41746248156?w=1920&q=90&auto=format&fit=crop',
-    credit: 'Premium Residential Project, Miami',
+    url: 'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920&q=90&auto=format&fit=crop',
+    credit: 'Premium Glass Building',
   },
   {
-    url: 'https://images.unsplash.com/photo-1431578500526-4d9613015464?w=1920&q=90&auto=format&fit=crop',
-    credit: 'High-End Commercial Build, Dubai',
+    url: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1920&q=90&auto=format&fit=crop',
+    credit: 'Luxury Coastal Villa',
   },
 ];
 
 export default function Hero() {
-  const canvasRef  = useRef(null);
-  const [slide, setSlide]   = useState(0);
-  const [fading, setFading] = useState(false);
+  const canvasRef = useRef(null);
+  const [slide, setSlide] = useState(0);
+  const [prev, setPrev] = useState(null);
+  const [transitioning, setTransitioning] = useState(false);
 
-  /* ── Auto-slide background ── */
+  /* ── Auto-slide — stack-based crossfade, no scale ── */
   useEffect(() => {
     const id = setInterval(() => {
-      setFading(true);
+      if (transitioning) return;
+      setTransitioning(true);
+      setPrev(slide);
+      const next = (slide + 1) % BG_IMAGES.length;
+      setSlide(next);
       setTimeout(() => {
-        setSlide(s => (s + 1) % BG_IMAGES.length);
-        setFading(false);
-      }, 600);
+        setPrev(null);
+        setTransitioning(false);
+      }, 900);
     }, 5000);
     return () => clearInterval(id);
-  }, []);
+  }, [slide, transitioning]);
 
   /* ── Particle canvas ── */
   useEffect(() => {
@@ -70,19 +75,19 @@ export default function Hero() {
         if (p.y > canvas.height) p.y = 0;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(200,169,110,${p.o})`;
+        ctx.fillStyle = `rgba(213,233,233,${p.o})`;
         ctx.fill();
       });
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
           const dy = particles[i].y - particles[j].y;
-          const d  = Math.sqrt(dx*dx + dy*dy);
+          const d  = Math.sqrt(dx * dx + dy * dy);
           if (d < 100) {
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(200,169,110,${0.06*(1-d/100)})`;
+            ctx.strokeStyle = `rgba(213,233,233,${0.06 * (1 - d / 100)})`;
             ctx.lineWidth = 0.5;
             ctx.stroke();
           }
@@ -91,32 +96,50 @@ export default function Hero() {
       animId = requestAnimationFrame(draw);
     };
     draw();
-    return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', resize); };
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+    };
   }, []);
 
   const goTo = (i) => {
-    if (i === slide) return;
-    setFading(true);
-    setTimeout(() => { setSlide(i); setFading(false); }, 600);
+    if (i === slide || transitioning) return;
+    setTransitioning(true);
+    setPrev(slide);
+    setSlide(i);
+    setTimeout(() => {
+      setPrev(null);
+      setTransitioning(false);
+    }, 900);
   };
 
   return (
     <section className="hero">
 
-      {/* ── Slideshow Background ── */}
-      <div className={`hero-bg ${fading ? 'fade-out' : 'fade-in'}`}>
-        <img
-          key={slide}
-          src={BG_IMAGES[slide].url}
-          alt={BG_IMAGES[slide].credit}
-        />
-        {/* left heavy grey panel */}
+      {/* ── Slideshow Background — stacked opacity crossfade, zero scale ── */}
+      <div className="hero-bg-wrap">
+        {BG_IMAGES.map((img, i) => (
+          <div
+            key={img.url}
+            className="hero-bg-slide"
+            style={{
+              opacity: i === slide ? 1 : i === prev ? 0 : 0,
+              transition: i === slide
+                ? 'opacity 0.9s ease'
+                : i === prev
+                  ? 'opacity 0.9s ease'
+                  : 'none',
+              zIndex: i === slide ? 2 : i === prev ? 1 : 0,
+            }}
+          >
+            <img src={img.url} alt={img.credit} />
+          </div>
+        ))}
+
+        {/* overlays — always on top of all slides */}
         <div className="ov-left"   />
-        {/* right soft veil */}
         <div className="ov-right"  />
-        {/* bottom fade */}
         <div className="ov-bottom" />
-        {/* overall tint to match grey theme */}
         <div className="ov-tint"   />
       </div>
 
@@ -137,22 +160,22 @@ export default function Hero() {
           </div>
 
           <h1 className="hero-title">
-            <span className="title-line"        style={{animationDelay:'0.2s'}}>WE</span>
-            <span className="title-line accent" style={{animationDelay:'0.4s'}}>BUILD</span>
-            <span className="title-line"        style={{animationDelay:'0.6s'}}>FUTURES</span>
+            <span className="title-line"        style={{ animationDelay: '0.2s' }}>WE</span>
+            <span className="title-line accent" style={{ animationDelay: '0.4s' }}>BUILD</span>
+            <span className="title-line"        style={{ animationDelay: '0.6s' }}>FUTURES</span>
           </h1>
 
-          <p className="hero-desc" style={{animationDelay:'0.8s'}}>
+          <p className="hero-desc" style={{ animationDelay: '0.8s' }}>
             From groundbreaking to grand opening — BuildMaster delivers
             precision-engineered commercial, residential, and infrastructure
             projects that outlast generations.
           </p>
 
-          <div className="hero-actions" style={{animationDelay:'1s'}}>
+          <div className="hero-actions" style={{ animationDelay: '1s' }}>
             <Link to="/projects" className="btn-primary">
               <span>View Projects</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
+                <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </Link>
             <Link to="/contact" className="btn-outline">
@@ -162,9 +185,9 @@ export default function Hero() {
 
           <div className="hero-stats">
             {[
-              { num:'850+',  label:'Projects Completed' },
-              { num:'26',    label:'Years of Excellence' },
-              { num:'$2.4B', label:'Value Delivered' },
+              { num: '850+',  label: 'Projects Completed' },
+              { num: '26',    label: 'Years of Excellence' },
+              { num: '$2.4B', label: 'Value Delivered' },
             ].map(s => (
               <div key={s.label} className="stat-item">
                 <div className="stat-num">{s.num}</div>
@@ -180,7 +203,7 @@ export default function Hero() {
                 key={i}
                 className={`sdot ${i === slide ? 'active' : ''}`}
                 onClick={() => goTo(i)}
-                aria-label={`Slide ${i+1}`}
+                aria-label={`Slide ${i + 1}`}
               />
             ))}
             <span className="slide-credit">{BG_IMAGES[slide].credit}</span>
@@ -191,12 +214,9 @@ export default function Hero() {
         <div className="hero-right">
           <div className="hero-cards">
 
-            {/* main large card — always shows NEXT slide image for contrast */}
+            {/* main large card */}
             <div className="hcard hcard-main">
-              <img
-                src={BG_IMAGES[(slide + 1) % BG_IMAGES.length].url}
-                alt="Featured project"
-              />
+              <img src={BG_IMAGES[(slide + 1) % BG_IMAGES.length].url} alt="Featured project" />
               <div className="hcard-overlay" />
               <div className="hcard-tag">
                 <span className="live-dot" />
@@ -207,36 +227,27 @@ export default function Hero() {
 
             {/* top-right small card */}
             <div className="hcard hcard-sm hcard-top">
-              <img
-                src={BG_IMAGES[(slide + 2) % BG_IMAGES.length].url}
-                alt="Project"
-              />
+              <img src={BG_IMAGES[(slide + 2) % BG_IMAGES.length].url} alt="Project" />
               <div className="hcard-overlay" />
               <div className="hcard-mini-badge">
                 <strong>24</strong>
                 <span>Active Sites</span>
               </div>
             </div>
-            {/* middle-right extra card */}
-<div className="hcard hcard-mid">
-  <img
-    src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&q=90&auto=format&fit=crop"
-    alt="Modern Building"
-  />
-  <div className="hcard-overlay" />
 
-  <div className="hcard-mini-badge">
-    <strong>18</strong>
-    <span>Luxury Towers</span>
-  </div>
-</div>
+            {/* middle card */}
+            <div className="hcard hcard-mid">
+              <img src={BG_IMAGES[(slide + 1) % BG_IMAGES.length].url} alt="Featured project" />
+              <div className="hcard-overlay" />
+              <div className="hcard-mini-badge">
+                <strong>18</strong>
+                <span>Luxury Towers</span>
+              </div>
+            </div>
 
             {/* bottom-right small card */}
             <div className="hcard hcard-sm hcard-bot">
-              <img
-                src={BG_IMAGES[(slide + 3) % BG_IMAGES.length].url}
-                alt="Project"
-              />
+              <img src={BG_IMAGES[(slide + 3) % BG_IMAGES.length].url} alt="Project" />
               <div className="hcard-overlay" />
               <div className="hcard-mini-badge">
                 <strong>ISO</strong>
@@ -244,7 +255,7 @@ export default function Hero() {
               </div>
             </div>
 
-            {/* gold floating badge */}
+            {/* floating badge */}
             <div className="float-badge">
               <div className="fb-icon">✦</div>
               <div>
@@ -253,7 +264,7 @@ export default function Hero() {
               </div>
             </div>
 
-            {/* decorative corner ring */}
+            {/* decorative ring */}
             <div className="deco-ring" />
           </div>
         </div>
@@ -276,67 +287,75 @@ export default function Hero() {
           padding-top: 5rem;
         }
 
-        /* ── Slideshow bg ────────────────────────────── */
-        .hero-bg {
+        /* ── Slideshow bg — pure opacity stack, NO scale ever ── */
+        .hero-bg-wrap {
           position: absolute;
           inset: 0;
           z-index: 0;
         }
 
-        .hero-bg img {
-          width: 100%; height: 100%;
+        .hero-bg-slide {
+          position: absolute;
+          inset: 0;
+          will-change: opacity;
+          /* CRITICAL: no transform, no scale — ever */
+          transform: none !important;
+        }
+
+        .hero-bg-slide img {
+          width: 100%;
+          height: 100%;
           object-fit: cover;
           object-position: center 40%;
           display: block;
+          /* CRITICAL: no transition on img itself */
+          transition: none !important;
+          transform: none !important;
         }
 
-        .hero-bg.fade-in  { animation: bgFadeIn  0.8s ease forwards; }
-        .hero-bg.fade-out { animation: bgFadeOut 0.6s ease forwards; }
+        /* overlays sit above all slide layers */
+        .hero-bg-wrap .ov-tint,
+        .hero-bg-wrap .ov-left,
+        .hero-bg-wrap .ov-right,
+        .hero-bg-wrap .ov-bottom {
+          position: absolute;
+          inset: 0;
+          z-index: 10;
+          pointer-events: none;
+        }
 
-        @keyframes bgFadeIn  { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
-        @keyframes bgFadeOut { from { opacity: 1; } to { opacity: 0; } }
+        .ov-tint {
+          background: rgba(11, 61, 71, 0.28);
+        }
 
-        /* overlays */
-       .ov-tint {
-  position: absolute;
-  inset: 0;
-  background: rgba(35,38,48,0.32);
-}
+        .ov-left {
+          background: linear-gradient(
+            108deg,
+            rgba(11,29,34,0.92) 0%,
+            rgba(11,29,34,0.82) 36%,
+            rgba(11,29,34,0.45) 58%,
+            transparent 74%
+          );
+        }
 
-.ov-left {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    108deg,
-    rgba(43,45,53,0.90) 0%,
-    rgba(43,45,53,0.82) 36%,
-    rgba(43,45,53,0.48) 58%,
-    transparent 74%
-  );
-}
+        .ov-right {
+          background: linear-gradient(
+            108deg,
+            transparent 55%,
+            rgba(11,29,34,0.32) 100%
+          );
+        }
 
-.ov-right {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    108deg,
-    transparent 55%,
-    rgba(28,30,38,0.34) 100%
-  );
-}
+        .ov-bottom {
+          top: auto;
+          bottom: 0;
+          height: 240px;
+          background: linear-gradient(transparent, rgba(11,29,34,0.70));
+          inset: unset;
+          left: 0; right: 0; bottom: 0;
+        }
 
-.ov-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 240px;
-  background: linear-gradient(
-    transparent,
-    rgba(43,45,53,0.72)
-  );
-}
-        /* ── Canvas ──────────────────────────────────── */
+        /* ── Canvas ── */
         .hero-canvas {
           position: absolute; inset: 0;
           width: 100%; height: 100%;
@@ -344,14 +363,14 @@ export default function Hero() {
           z-index: 1;
         }
 
-        /* ── Watermark ───────────────────────────────── */
+        /* ── Watermark ── */
         .hero-bg-text {
           position: absolute;
           right: -2rem; top: 50%;
           transform: translateY(-50%) rotate(90deg);
           font-family: var(--font-display);
-          font-size: clamp(8rem,20vw,22rem);
-          color: rgba(200,169,110,0.04);
+          font-size: clamp(8rem, 20vw, 22rem);
+          color: rgba(213,233,233,0.04);
           pointer-events: none;
           user-select: none;
           letter-spacing: -0.05em;
@@ -359,7 +378,7 @@ export default function Hero() {
           z-index: 2;
         }
 
-        /* ── Content ─────────────────────────────────── */
+        /* ── Content ── */
         .hero-content {
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -371,7 +390,7 @@ export default function Hero() {
           padding-bottom: 5rem;
         }
 
-        /* ── Left text ───────────────────────────────── */
+        /* ── Left text ── */
         .hero-label {
           display: flex; align-items: center; gap: 1rem;
           font-family: var(--font-condensed);
@@ -380,7 +399,7 @@ export default function Hero() {
           margin-bottom: 2rem;
           animation: fadeUp 0.8s ease 0.1s both;
         }
-        .label-line { display:block; width:40px; height:1px; background:var(--amber); }
+        .label-line { display: block; width: 40px; height: 1px; background: var(--amber); }
 
         .hero-title {
           display: flex; flex-direction: column;
@@ -398,8 +417,8 @@ export default function Hero() {
           -webkit-text-stroke: 1px var(--amber);
         }
         @keyframes slideInLeft {
-          from { opacity:0; transform:translateX(-40px); }
-          to   { opacity:1; transform:translateX(0); }
+          from { opacity: 0; transform: translateX(-40px); }
+          to   { opacity: 1; transform: translateX(0); }
         }
 
         .hero-desc {
@@ -422,9 +441,9 @@ export default function Hero() {
         }
         .stat-item { position: relative; }
         .stat-item:not(:first-child)::before {
-          content:''; position:absolute;
-          left:-1.25rem; top:10%; bottom:10%;
-          width:1px; background:rgba(200,169,110,0.25);
+          content: ''; position: absolute;
+          left: -1.25rem; top: 10%; bottom: 10%;
+          width: 1px; background: rgba(213,233,233,0.2);
         }
         .stat-num {
           font-family: var(--font-display);
@@ -437,14 +456,14 @@ export default function Hero() {
           margin-top: 0.25rem;
         }
 
-        /* ── Slide dots ──────────────────────────────── */
+        /* ── Slide dots ── */
         .slide-dots {
           display: flex; align-items: center; gap: 0.6rem;
           animation: fadeUp 0.8s ease 1.5s both;
         }
         .sdot {
           width: 28px; height: 3px;
-          background: rgba(200,169,110,0.3);
+          background: rgba(213,233,233,0.25);
           border: none; cursor: pointer;
           transition: all 0.3s ease;
           padding: 0;
@@ -457,7 +476,7 @@ export default function Hero() {
           color: var(--concrete); margin-left: 0.5rem;
         }
 
-        /* ── Right cards ─────────────────────────────── */
+        /* ── Right cards ── */
         .hero-right {
           display: flex; justify-content: center;
           animation: fadeIn 1.2s ease 0.5s both;
@@ -468,45 +487,51 @@ export default function Hero() {
           width: 100%; max-width: 460px; height: 520px;
         }
 
-        /* shared */
+        /* shared card styles */
         .hcard {
           position: absolute; overflow: hidden;
-          border: 1px solid rgba(200,169,110,0.22);
+          border: 1px solid rgba(213,233,233,0.18);
           box-shadow: 0 24px 64px rgba(0,0,0,0.55);
           background: var(--dark-2);
+          /* transition only for intentional hover — NOT triggered by image swap */
           transition: transform 0.45s ease, box-shadow 0.45s ease;
         }
         .hcard::before {
-          content:''; position:absolute;
-          top:0; left:0; right:0; height:3px;
+          content: ''; position: absolute;
+          top: 0; left: 0; right: 0; height: 3px;
           background: linear-gradient(90deg, var(--amber), var(--amber-light));
           z-index: 3;
         }
-        .hcard:hover { transform: translateY(-7px) scale(1.015); box-shadow: 0 36px 90px rgba(0,0,0,0.65); }
+        .hcard:hover {
+          transform: translateY(-7px) scale(1.015);
+          box-shadow: 0 36px 90px rgba(0,0,0,0.65);
+        }
 
+        /* img inside card: NO transition so image swaps don't trigger scale */
         .hcard img {
-          width:100%; height:100%;
-          object-fit:cover; display:block;
+          width: 100%; height: 100%;
+          object-fit: cover; display: block;
           transition: transform 0.7s ease;
+          transform: scale(1);
         }
         .hcard:hover img { transform: scale(1.08); }
 
         .hcard-overlay {
-          position:absolute; inset:0;
-          background: linear-gradient(160deg, transparent 40%, rgba(28,30,40,0.75));
+          position: absolute; inset: 0;
+          background: linear-gradient(160deg, transparent 40%, rgba(11,29,34,0.75));
           z-index: 1;
         }
 
         /* main card */
         .hcard-main {
-          left:0; top:30px;
-          width:72%; height:380px;
+          left: 0; top: 30px;
+          width: 72%; height: 380px;
           clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
         }
         .hcard-tag {
-          position:absolute; bottom:0; left:0; right:0;
+          position: absolute; bottom: 0; left: 0; right: 0;
           padding: 2.5rem 1rem 0.9rem;
-          background: linear-gradient(transparent, rgba(22,24,32,0.95));
+          background: linear-gradient(transparent, rgba(11,29,34,0.95));
           font-family: var(--font-condensed);
           font-size: 0.7rem; letter-spacing: 0.1em;
           color: var(--off-white);
@@ -514,8 +539,8 @@ export default function Hero() {
           z-index: 2;
         }
         .live-dot {
-          display:inline-block; width:7px; height:7px;
-          border-radius:50%; background:#4ade80; flex-shrink:0;
+          display: inline-block; width: 7px; height: 7px;
+          border-radius: 50%; background: #4ade80; flex-shrink: 0;
           animation: blink 2s ease infinite;
         }
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
@@ -525,10 +550,10 @@ export default function Hero() {
           font-family: var(--font-display);
           font-size: 1.6rem;
           color: var(--amber);
-          background: rgba(28,30,40,0.7);
+          background: rgba(11,29,34,0.7);
           backdrop-filter: blur(6px);
           padding: 0.2rem 0.7rem;
-          border: 1px solid rgba(200,169,110,0.3);
+          border: 1px solid rgba(213,233,233,0.25);
           z-index: 2;
         }
 
@@ -539,34 +564,23 @@ export default function Hero() {
         }
         .hcard-top { top: 0; }
         .hcard-bot { bottom: 0; }
-       .hcard-mid {
-  position: absolute;
 
-  right: -85px;
-  top: 150px;
-
-  width: 88%;
-  height: 185px;
-
-  z-index: -1;   /* behind all images */
-
-  opacity: 0.9;
-
-  clip-path: polygon(
-    0 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-}
+        .hcard-mid {
+          position: absolute;
+          right: -85px;
+          top: 150px;
+          width: 88%;
+          height: 185px;
+          z-index: -1;
+          opacity: 0.9;
+          clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+        }
 
         .hcard-mini-badge {
-          position:absolute; bottom:0.75rem; left:0.75rem;
-          background: rgba(43,45,53,0.85);
+          position: absolute; bottom: 0.75rem; left: 0.75rem;
+          background: rgba(11,29,34,0.85);
           backdrop-filter: blur(8px);
-          border: 1px solid rgba(200,169,110,0.3);
+          border: 1px solid rgba(213,233,233,0.25);
           padding: 0.4rem 0.75rem;
           display: flex; flex-direction: column;
           z-index: 2;
@@ -581,37 +595,37 @@ export default function Hero() {
           text-transform: uppercase; color: var(--concrete-light);
         }
 
-        /* floating gold badge */
+        /* floating badge */
         .float-badge {
           position: absolute; bottom: 12px; left: -1.5rem;
           background: linear-gradient(135deg, var(--amber), var(--amber-light));
           padding: 0.9rem 1.1rem;
           display: flex; align-items: center; gap: 0.75rem;
           clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-          box-shadow: 0 12px 40px rgba(200,169,110,0.35);
+          box-shadow: 0 12px 40px rgba(213,233,233,0.2);
           animation: fadeUp 1s ease 1.5s both;
           z-index: 4;
         }
-        .fb-icon { font-size: 1.2rem; color: rgba(0,0,0,0.4); }
-        .fb-num  { font-family: var(--font-display); font-size: 1.6rem; color: #1e2028; line-height: 1; }
-        .fb-lbl  { font-family: var(--font-condensed); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(0,0,0,0.55); }
+        .fb-icon { font-size: 1.2rem; color: rgba(0,0,0,0.35); }
+        .fb-num  { font-family: var(--font-display); font-size: 1.6rem; color: var(--black); line-height: 1; }
+        .fb-lbl  { font-family: var(--font-condensed); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(11,29,34,0.65); }
 
         /* decorative ring */
         .deco-ring {
           position: absolute; top: -20px; right: -20px;
           width: 100px; height: 100px;
           border-radius: 50%;
-          border: 1px solid rgba(200,169,110,0.15);
+          border: 1px solid rgba(213,233,233,0.12);
           z-index: 0;
           animation: rotateSlow 20s linear infinite;
         }
         .deco-ring::before {
-          content:''; position:absolute;
-          inset: 12px; border-radius:50%;
-          border: 1px dashed rgba(200,169,110,0.1);
+          content: ''; position: absolute;
+          inset: 12px; border-radius: 50%;
+          border: 1px dashed rgba(213,233,233,0.08);
         }
 
-        /* ── Scroll cue ──────────────────────────────── */
+        /* ── Scroll cue ── */
         .hero-scroll-cue {
           position: absolute; bottom: 2rem; left: 50%;
           transform: translateX(-50%);
@@ -626,19 +640,14 @@ export default function Hero() {
         .scroll-line {
           width: 1px; height: 40px;
           background: linear-gradient(var(--amber), transparent);
-          animation: pulseGlow 2s ease infinite;
         }
 
-        /* ── Responsive ──────────────────────────────── */
+        /* ── Responsive ── */
         @media (max-width: 1100px) {
           .hero-cards { height: 450px; }
           .hcard-main { height: 320px; }
           .hcard-sm   { height: 175px; }
-          .hcard-mid {
-            right: -60px;
-            width: 82%;
-            height: 160px;
-          }
+          .hcard-mid  { right: -60px; width: 82%; height: 160px; }
         }
         @media (max-width: 900px) {
           .hero-content { grid-template-columns: 1fr; gap: 3rem; }
@@ -647,14 +656,8 @@ export default function Hero() {
           .hcard-main   { height: 240px; }
           .hcard-sm     { height: 135px; }
           .hero-bg-text { display: none; }
-          .ov-left { background: rgba(43,45,53,0.90); }
-          .hcard-mid {
-          right: -35px;
-          top: 105px;
-
-          width: 78%;
-          height: 120px;
-        }
+          .ov-left      { background: rgba(11,29,34,0.90); }
+          .hcard-mid    { right: -35px; top: 105px; width: 78%; height: 120px; }
         }
         @media (max-width: 540px) {
           .hero-stats   { gap: 1.5rem; }
@@ -663,13 +666,7 @@ export default function Hero() {
           .hcard-main   { height: 180px; }
           .hcard-sm     { height: 105px; }
           .float-badge  { left: 0; }
-          .hcard-mid {
-          right: -20px;
-          top: 82px;
-
-          width: 74%;
-          height: 90px;
-        }
+          .hcard-mid    { right: -20px; top: 82px; width: 74%; height: 90px; }
         }
       `}</style>
     </section>
