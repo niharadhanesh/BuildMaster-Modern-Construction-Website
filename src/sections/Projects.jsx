@@ -167,11 +167,24 @@ export default function Projects() {
       </div>
 
       <style>{`
-        .projects-section {
-          padding: 7rem 0;
-          background: var(--dark-2);
-          position: relative;
-        }
+       .projects-section {
+  padding: 7rem 0;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(8, 45, 52, 0.55),
+      rgba(69, 112, 128, 0.35)
+    ),
+    url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1920&q=80&auto=format&fit=crop");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+  position: relative;
+}
 
         .projects-head-row {
           display: flex;
@@ -224,13 +237,17 @@ export default function Projects() {
           gap: 1.5rem;
         }
 
-        .proj-card {
-          background: var(--black);
-          border: 1px solid var(--dark-3);
-          overflow: hidden;
-          cursor: pointer;
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
+       .proj-card {
+  background: linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.85),
+    rgba(69, 112, 128, 0.15)
+  );
+  border: 1px solid rgba(69, 112, 128, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
 
         .proj-card:hover {
           transform: translateY(-6px);
@@ -254,6 +271,10 @@ export default function Projects() {
         .proj-card.featured .proj-visual {
           height: 280px;
         }
+          .proj-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 25px 70px rgba(69, 112, 128, 0.25);
+}
 
         /* Added Image Style */
         .proj-image {
@@ -269,7 +290,24 @@ export default function Projects() {
         .proj-card:hover .proj-image {
           transform: scale(1.08);
         }
+        .proj-name {
+  position: relative;
+}
 
+.proj-name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 2px;
+  background: #457080;
+  transition: width 0.4s ease;
+}
+
+.proj-card:hover .proj-name::after {
+  width: 60%;
+}
         /* Dark Overlay */
         .proj-overlay {
           position: absolute;

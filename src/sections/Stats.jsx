@@ -1,183 +1,172 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState, useEffect, useRef } from "react";
 
-function useCountUp(target, duration = 2000, start = false) {
+function useCountUp(target, duration = 1500, start = false) {
   const [count, setCount] = useState(0);
+
   useEffect(() => {
     if (!start) return;
+
     let startTime;
-    const step = (timestamp) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
+
+    const step = (t) => {
+      if (!startTime) startTime = t;
+
+      const progress = Math.min((t - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
+
       setCount(Math.floor(eased * target));
+
       if (progress < 1) requestAnimationFrame(step);
     };
+
     requestAnimationFrame(step);
   }, [start, target, duration]);
+
   return count;
 }
 
-function StatCounter({ num, suffix, label, delay }) {
+/* SMALL ICONS */
+const ICONS = {
+  "Projects Completed": "🏗️",
+  "Years Experience": "⏳",
+  "Client Satisfaction": "⭐",
+  "Professionals": "👷",
+};
+
+function Stat({ number, label, suffix, delay }) {
   const ref = useRef(null);
-  const [started, setStarted] = useState(false);
-  const count = useCountUp(num, 2000, started);
+  const [start, setStart] = useState(false);
+
+  const count = useCountUp(number, 1500, start);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setStarted(true); },
-      { threshold: 0.5 }
+      ([entry]) => {
+        if (entry.isIntersecting) setStart(true);
+      },
+      { threshold: 0.4 }
     );
+
     if (ref.current) observer.observe(ref.current);
+
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div ref={ref} className="stat-block" style={{ animationDelay: delay }}>
-      <div className="stat-number">{count}{suffix}</div>
-      <div className="stat-bar"><div className="stat-bar-fill" /></div>
-      <div className="stat-desc">{label}</div>
+    <div className="stat-card" ref={ref} style={{ animationDelay: delay }}>
+      
+      <div className="stat-top">
+        <span className="stat-icon">{ICONS[label]}</span>
+        <div className="stat-number">
+          {count}
+          {suffix}
+        </div>
+      </div>
+
+      <div className="stat-label">{label}</div>
     </div>
   );
 }
 
-export default function Stats() {
+export default function SmallStats() {
   const stats = [
-    { num: 850, suffix: '+', label: 'Projects Completed', delay: '0s' },
-    { num: 26, suffix: '', label: 'Years of Excellence', delay: '0.15s' },
-    { num: 98, suffix: '%', label: 'Client Satisfaction Rate', delay: '0.3s' },
-    { num: 1200, suffix: '+', label: 'Skilled Professionals', delay: '0.45s' },
-    { num: 18, suffix: '', label: 'Industry Awards', delay: '0.6s' },
-    { num: 40, suffix: '+', label: 'States & Countries', delay: '0.75s' },
+    { number: 850, suffix: "+", label: "Projects Completed", delay: "0s" },
+    { number: 26, suffix: "", label: "Years Experience", delay: "0.1s" },
+    { number: 98, suffix: "%", label: "Client Satisfaction", delay: "0.2s" },
+    { number: 1200, suffix: "+", label: "Professionals", delay: "0.3s" },
   ];
 
   return (
-    <section className="stats-section">
-      <div className="stats-amber-bar" />
+    <section className="small-stats">
       <div className="container">
-        <div className="stats-header">
-          <div className="section-label">By the Numbers</div>
-          <h2 className="stats-title">Decades of <span className="text-gradient">Proven</span> Performance</h2>
-        </div>
         <div className="stats-grid">
-          {stats.map(s => (
-            <StatCounter key={s.label} {...s} />
+          {stats.map((s, i) => (
+            <Stat key={i} {...s} />
           ))}
         </div>
       </div>
 
       <style>{`
-        .stats-section {
-          padding: 6rem 0;
-          background: var(--dark);
-          position: relative;
-          overflow: hidden;
-        }
-
-        .stats-amber-bar {
-          position: absolute;
-          top: 0; left: 0; right: 0;
-          height: 3px;
-          background: linear-gradient(90deg, transparent, var(--amber), transparent);
-        }
-
-        .stats-header {
-          text-align: center;
-          margin-bottom: 4rem;
-        }
-
-        .stats-header .section-label {
-          justify-content: center;
-        }
-
-        .stats-header .section-label::before { display: none; }
-        .stats-header .section-label::after {
-          content: '';
-          display: block;
-          width: 40px;
-          height: 1px;
-          background: var(--amber);
-        }
-
-        .stats-title {
-          font-size: clamp(2rem, 4vw, 3.5rem);
-          color: var(--white);
+        .small-stats {
+          padding: 3rem 0;
+          background: linear-gradient(
+            135deg,
+            #082d34,
+            #0b3d4a,
+            #07242a
+          );
         }
 
         .stats-grid {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 0;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 1rem;
         }
 
-        .stat-block {
-          padding: 3rem 2.5rem;
-          border: 1px solid var(--dark-3);
-          position: relative;
-          animation: fadeUp 0.8s ease both;
-          transition: background 0.3s ease;
+        .stat-card {
+          text-align: center;
+          padding: 1.5rem 1rem;
+          border-radius: 14px;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.08);
+          backdrop-filter: blur(6px);
+          transition: transform 0.3s ease;
+          animation: fadeUp 0.6s ease both;
         }
 
-        .stat-block:hover {
-          background: var(--dark-2);
+        .stat-card:hover {
+          transform: translateY(-6px);
         }
 
-        .stat-block::before {
-          content: '';
-          position: absolute;
-          top: 0; left: 0;
-          width: 3px; height: 0;
-          background: var(--amber);
-          transition: height 0.4s ease;
+        /* NEW TOP ROW */
+        .stat-top {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+          margin-bottom: 0.4rem;
         }
 
-        .stat-block:hover::before {
-          height: 100%;
+        /* SMALL ICON */
+        .stat-icon {
+          font-size: 0.9rem;
+          opacity: 0.9;
         }
 
         .stat-number {
           font-family: var(--font-display);
-          font-size: clamp(3rem, 5vw, 5rem);
-          color: var(--amber);
-          line-height: 1;
-          margin-bottom: 1rem;
+          font-size: 2rem;
+          color: #7fe0c3;
         }
 
-        .stat-bar {
-          width: 40px;
-          height: 2px;
-          background: var(--dark-3);
-          margin-bottom: 0.75rem;
-        }
-
-        .stat-bar-fill {
-          height: 100%;
-          width: 0;
-          background: var(--amber);
-          transition: width 1s ease 0.5s;
-        }
-
-        .stat-block:hover .stat-bar-fill {
-          width: 100%;
-        }
-
-        .stat-desc {
+        .stat-label {
           font-family: var(--font-condensed);
-          font-size: 0.8rem;
-          font-weight: 600;
-          letter-spacing: 0.1em;
+          font-size: 0.75rem;
+          letter-spacing: 0.12em;
           text-transform: uppercase;
-          color: var(--concrete-light);
+          color: rgba(255,255,255,0.8);
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
           .stats-grid {
             grid-template-columns: repeat(2, 1fr);
           }
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 500px) {
           .stats-grid {
             grid-template-columns: 1fr;
+          }
+        }
+
+        @keyframes fadeUp {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
           }
         }
       `}</style>

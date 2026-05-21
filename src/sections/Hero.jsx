@@ -324,35 +324,26 @@ export default function Hero() {
           pointer-events: none;
         }
 
-        .ov-tint {
-          background: rgba(11, 61, 71, 0.28);
+                /* overlays sit above all slide layers */
+        .hero-bg-wrap .ov-tint,
+        .hero-bg-wrap .ov-left,
+        .hero-bg-wrap .ov-right,
+        .hero-bg-wrap .ov-bottom {
+          position: absolute;
+          inset: 0;
+          z-index: 10;
+          pointer-events: none;
+
+          /* removed overlay effect completely */
+          display: none;
         }
 
-        .ov-left {
-          background: linear-gradient(
-            108deg,
-            rgba(11,29,34,0.92) 0%,
-            rgba(11,29,34,0.82) 36%,
-            rgba(11,29,34,0.45) 58%,
-            transparent 74%
-          );
-        }
-
-        .ov-right {
-          background: linear-gradient(
-            108deg,
-            transparent 55%,
-            rgba(11,29,34,0.32) 100%
-          );
-        }
-
+        /* fully transparent overlays */
+        .ov-tint,
+        .ov-left,
+        .ov-right,
         .ov-bottom {
-          top: auto;
-          bottom: 0;
-          height: 240px;
-          background: linear-gradient(transparent, rgba(11,29,34,0.70));
-          inset: unset;
-          left: 0; right: 0; bottom: 0;
+          background: transparent !important;
         }
 
         /* ── Canvas ── */
@@ -379,39 +370,88 @@ export default function Hero() {
         }
 
         /* ── Content ── */
-        .hero-content {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 4rem;
-          align-items: center;
-          position: relative;
-          z-index: 3;
-          padding-top: 2rem;
-          padding-bottom: 5rem;
-        }
+        /* ── LEFT TEXT AREA IMPROVED VISIBILITY ── */
+.hero-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+  padding-top: 2rem;
+  padding-bottom: 5rem;
 
-        /* ── Left text ── */
-        .hero-label {
-          display: flex; align-items: center; gap: 1rem;
-          font-family: var(--font-condensed);
-          font-size: 0.75rem; letter-spacing: 0.25em;
-          text-transform: uppercase; color: var(--amber);
-          margin-bottom: 2rem;
-          animation: fadeUp 0.8s ease 0.1s both;
-        }
-        .label-line { display: block; width: 40px; height: 1px; background: var(--amber); }
+  /* IMPORTANT: adds subtle readability support ONLY for text side */
+  background: linear-gradient(
+    90deg,
+    rgba(6, 30, 24, 0.55) 0%,
+    rgba(6, 30, 24, 0.25) 45%,
+    transparent 100%
+  );
+  border-radius: 20px;
+}
 
-        .hero-title {
-          display: flex; flex-direction: column;
-          font-size: clamp(4rem, 8vw, 9rem);
-          line-height: 0.9; margin-bottom: 2rem;
-        }
-        .title-line {
-          display: block;
-          animation: slideInLeft 0.8s ease both;
-          opacity: 0;
-          text-shadow: 0 4px 24px rgba(0,0,0,0.5);
-        }
+/* ── LABEL (GET IN TOUCH / etc.) ── */
+.hero-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-condensed);
+  font-size: 0.78rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+
+  /* DARK GREEN + WHITE MIX */
+  color: #d9fbe6; /* soft mint white */
+  opacity: 0.95;
+
+  margin-bottom: 2rem;
+}
+
+/* line accent */
+.label-line {
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: #2ecc71; /* green accent */
+}
+
+/* ── TITLE ── */
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(3.5rem, 7vw, 8.5rem);
+  line-height: 0.9;
+  margin-bottom: 2rem;
+}
+
+/* each line */
+.title-line {
+  display: block;
+  animation: slideInLeft 0.8s ease both;
+  opacity: 0;
+
+  /* FIX: high contrast */
+  color: #f4fff9; /* near white green tint */
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* accent line */
+.title-line.accent {
+  color: #2ecc71;
+  -webkit-text-stroke: 0.5px rgba(46, 204, 113, 0.6);
+}
+
+/* ── DESCRIPTION ── */
+.hero-desc {
+  font-size: 1rem;
+  color: #cfeedd; /* readable mint white */
+  line-height: 1.85;
+  max-width: 480px;
+  margin-bottom: 2.5rem;
+
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
         .title-line.accent {
           color: var(--amber);
           -webkit-text-stroke: 1px var(--amber);

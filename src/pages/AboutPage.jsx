@@ -223,7 +223,7 @@ export default function AboutPage() {
         .ph-bg-image {
           position: absolute;
           inset: 0;
-          background-image: url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1800&q=80&auto=format&fit=crop');
+          background-image: url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1700&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
           background-size: cover;
           background-position: center 30%;
           background-repeat: no-repeat;
@@ -301,7 +301,11 @@ export default function AboutPage() {
         /* ─── MISSION ─── */
         .mission-section {
           padding: 7rem 0;
-          background: var(--dark);
+          background: linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
           position: relative;
           overflow: hidden;
         }
@@ -499,7 +503,7 @@ export default function AboutPage() {
         .tl-bg-image {
           position: absolute;
           inset: 0;
-          background-image: url('https://images.unsplash.com/photo-1590496793929-36417d3117de?w=1800&q=80&auto=format&fit=crop');
+          background-image: url('https://images.unsplash.com/photo-1615873968403-89e068629265?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
           background-size: cover;
           background-position: center center;
           background-repeat: no-repeat;
@@ -613,7 +617,11 @@ export default function AboutPage() {
         /* ─── TEAM ─── */
         .team-section {
           padding: 6rem 0;
-          background: var(--dark-2);
+          background:  linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
         }
 
         .team-grid {

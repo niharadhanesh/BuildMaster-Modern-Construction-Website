@@ -260,15 +260,28 @@ export default function ProjectsPage() {
 
       <style>{`
         .page-hero {
-          min-height: 50vh;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-end;
-          padding: 8rem 0 4rem;
-          position: relative;
-          overflow: hidden;
-          background: var(--black);
-        }
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8rem 0 4rem;
+  position: relative;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(11, 61, 74, 0.55),
+      rgba(8, 45, 52, 0.35)
+    ),
+    url("https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+  
 
         .ph-bg-num {
           position: absolute;
@@ -297,7 +310,11 @@ export default function ProjectsPage() {
 
         .projects-full-section {
           padding: 4rem 0 6rem;
-          background: var(--black);
+          background:  linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
         }
 
         .proj-filter-bar {
@@ -519,7 +536,11 @@ export default function ProjectsPage() {
         }
 
         .proj-modal {
-          background: var(--dark);
+          background:  linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
           border: 1px solid var(--dark-3);
           max-width: 600px;
           width: 100%;
@@ -532,7 +553,11 @@ export default function ProjectsPage() {
           position: absolute;
           top: 1rem;
           right: 1rem;
-          background: var(--dark-3);
+          background:  linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
           border: none;
           color: var(--white);
           width: 36px;

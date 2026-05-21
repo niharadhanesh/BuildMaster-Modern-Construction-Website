@@ -183,16 +183,28 @@ export default function ContactPage() {
       </section>
 
       <style>{`
-        .page-hero {
-          min-height: 50vh;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-end;
-          padding: 8rem 0 4rem;
-          position: relative;
-          overflow: hidden;
-          background: var(--black);
-        }
+       .page-hero {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8rem 0 4rem;
+  position: relative;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      135deg,
+      rgba(8, 45, 52, 0.22),
+      rgba(69, 112, 128, 0.12)
+    ),
+    url("https://plus.unsplash.com/premium_photo-1682125235036-d1ab54136ff4?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
 
         .ph-bg-num {
           position: absolute;
@@ -229,7 +241,11 @@ export default function ContactPage() {
 
         .contact-section {
           padding: 5rem 0 7rem;
-          background: var(--black);
+          background:  linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
         }
 
         .contact-layout {

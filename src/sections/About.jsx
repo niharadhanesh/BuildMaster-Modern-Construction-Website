@@ -57,29 +57,13 @@ export default function About() {
           </div>
         </div>
 
-        <div className="about-band">
-          <div className="band-inner">
-            {['Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Renovation', 'Consulting'].map(t => (
-              <div key={t} className="band-item">
-                <span className="band-dot">✦</span>
-                <span>{t}</span>
-              </div>
-            ))}
-            {/* Duplicate for loop */}
-            {['Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Renovation', 'Consulting'].map(t => (
-              <div key={t + '_dup'} className="band-item">
-                <span className="band-dot">✦</span>
-                <span>{t}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+       
       </div>
 
       <style>{`
         .about-section {
           padding: 7rem 0 0;
-          background: var(--black);
+          background: linear-gradient(to right, #0B3D4A 50%, #457080 50%);
           overflow: hidden;
         }
 
@@ -175,7 +159,6 @@ export default function About() {
           line-height: 1.7;
         }
 
-        /* Marquee band */
         .about-band {
           overflow: hidden;
           border-top: 1px solid var(--dark-3);
@@ -219,6 +202,10 @@ export default function About() {
         }
 
         @media (max-width: 900px) {
+          .about-section {
+            background: linear-gradient(to bottom, #0B3D4A 50%, #457080 50%);
+          }
+
           .about-grid {
             grid-template-columns: 1fr;
             gap: 3rem;

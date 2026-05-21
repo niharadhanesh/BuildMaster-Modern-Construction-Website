@@ -113,7 +113,12 @@ export default function Services() {
       <style>{`
         .services-section {
           padding: 7rem 0;
-          background: var(--black);
+          background:
+  linear-gradient(
+    135deg,
+    rgba(8, 45, 52, 0.96),
+    rgba(7, 36, 42, 0.96)
+  );
         }
 
         .services-header {

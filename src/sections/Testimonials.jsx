@@ -95,7 +95,7 @@ export default function Testimonials() {
       <style>{`
         .testi-section {
           padding: 7rem 0;
-          background: var(--dark-2);
+          background: #457080;
           position: relative;
           overflow: hidden;
         }
